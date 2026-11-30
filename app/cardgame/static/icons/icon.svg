@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Background rounded rect -->
+  <rect width="512" height="512" rx="96" fill="#1e293b"/>
+  <!-- Card 1 (back, slightly rotated left) -->
+  <rect x="100" y="130" width="200" height="280" rx="18" fill="#334155" transform="rotate(-12 200 270)"/>
+  <!-- Card 2 (front, slightly rotated right) -->
+  <rect x="212" y="110" width="200" height="280" rx="18" fill="#f8fafc" transform="rotate(8 312 250)"/>
+  <!-- Suit symbol: spade on front card -->
+  <text x="312" y="270" font-size="120" text-anchor="middle" dominant-baseline="middle" transform="rotate(8 312 250)" fill="#1e293b">♠</text>
+  <!-- Trophy emoji replaced by crown icon -->
+  <text x="156" y="285" font-size="90" text-anchor="middle" dominant-baseline="middle" transform="rotate(-12 156 275)" fill="#fbbf24">🏆</text>
+</svg>
