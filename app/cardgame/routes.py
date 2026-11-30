@@ -147,15 +147,22 @@ def create_router(
         # as no crown instead of dropping the whole match.
         crowns_list += [CROWN_NONE] * (len(names) - len(crowns_list))
 
-        def valid_points(pts_str: str) -> float | None:
-            """Whole number of points strictly greater than zero, or None."""
+        def valid_points(pts_str: str, *, allow_zero: bool = False) -> float | None:
+            """Whole number of points, or None if invalid.
+
+            When *allow_zero* is True the value may be 0 (e.g. a loser who held
+            only Red Kings).  When False (default) the value must be strictly
+            greater than zero (required for the black-crown penalty).
+            """
             try:
                 pts = float(pts_str)
             except ValueError:
                 return None
-            if pts <= 0 or not pts.is_integer():
+            if not pts.is_integer():
                 return None
-            return pts
+            if allow_zero:
+                return pts if pts >= 0 else None
+            return pts if pts > 0 else None
 
         # First pass: validate the entries. Crown states are counted here and
         # cross-checked against the match rules in a second pass.
@@ -189,11 +196,12 @@ def create_router(
 
             if crown == CROWN_SILVER:
                 # Double-click silver scores a fixed 0 (field hidden); a silver
-                # born from a gold collision carries user-entered points.
+                # born from a gold collision carries user-entered points (which
+                # may be 0 — e.g. a player who held only Red Kings).
                 if pts_str == "":
                     scored.append((name, 0.0))
                     continue
-                pts = valid_points(pts_str)
+                pts = valid_points(pts_str, allow_zero=True)
                 if pts is None:
                     invalid.append(name)
                     continue
@@ -210,9 +218,10 @@ def create_router(
                 scored.append((name, pts))
                 continue
 
-            # No crown: plain loser, points required (mirrors the min="1"
-            # step="1" input in index.html).
-            pts = valid_points(pts_str)
+            # No crown: plain loser, points required (mirrors the min="0"
+            # step="1" input in index.html).  0 is valid — a player may hold
+            # only Red Kings, which are worth 0 points each.
+            pts = valid_points(pts_str, allow_zero=True)
             if pts is None:
                 invalid.append(name)
                 continue
@@ -291,8 +300,8 @@ def create_router(
         if invalid:
             flash(
                 request,
-                "Punti non validi (i perdenti devono avere un numero intero di "
-                "punti maggiore di 0): "
+                "Punti non validi (i perdenti devono inserire un numero intero "
+                "≥ 0; la penalità corona nera deve essere > 0): "
                 + ", ".join(dict.fromkeys(invalid)),
                 "warning",
             )

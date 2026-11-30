@@ -226,6 +226,9 @@
         // Hidden inputs still submit, so the parallel arrays stay aligned.
         points.classList.toggle("hidden", !pointsApplicable);
         points.required = pointsApplicable;
+        // Black-crown penalty must be > 0; plain losers and silver-collision
+        // may legitimately score 0 (e.g. holding only Red Kings).
+        points.min = (crown === CROWN_BLACK) ? "1" : "0";
 
         if (crown === CROWN_GOLD) {
             badge.textContent = WIN_POINTS_LABEL;
@@ -234,7 +237,11 @@
             badge.textContent = SILVER_POINTS_LABEL;
             badge.classList.remove("hidden");
         } else if (crown === CROWN_BLACK) {
-            badge.textContent = points.value || PENALTY_POINTS_LABEL;
+            // Use != "" check so that an explicit "0" is never replaced by the
+            // default label ("0" is falsy in JS but would be a valid input here
+            // only briefly — the server still rejects it; this avoids confusing
+            // badge flicker while the user is typing the real penalty).
+            badge.textContent = points.value !== "" ? points.value : PENALTY_POINTS_LABEL;
             badge.classList.remove("hidden");
         } else {
             badge.textContent = "";
@@ -377,7 +384,7 @@
             const row = event.target.closest(".player-row");
             if (row && crownOf(row) === CROWN_BLACK) {
                 const badge = row.querySelector(".crown-badge");
-                badge.textContent = event.target.value || PENALTY_POINTS_LABEL;
+                badge.textContent = event.target.value !== "" ? event.target.value : PENALTY_POINTS_LABEL;
             }
         }
     });
