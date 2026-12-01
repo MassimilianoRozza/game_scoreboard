@@ -5,8 +5,11 @@ WORKDIR /app
 COPY . .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Switch to user
-RUN useradd -m app
+# Create a non-root user and a writable data directory
+RUN useradd -m app && \
+    mkdir -p /data && \
+    chown app:app /data
+
 USER app
 
 CMD ["python", "app.py"]

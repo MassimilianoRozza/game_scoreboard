@@ -10,8 +10,8 @@ from typing import Final
 
 from .const import DEV
 
-#: Absolute path shared by the production container and the dev container.
-DATA_DIR: Final[Path] = Path("/app/data")
+#: Default data directory; overridden by the DATA_DIR environment variable.
+_DEFAULT_DATA_DIR: Final[str] = "/app/data"
 DATA_FILE_NAME: Final[str] = "scores.json"
 
 DEFAULT_SECRET_KEY: Final[str] = "super-secret-default-key-change-this"
@@ -48,8 +48,8 @@ class Config:
 
     @classmethod
     def from_env(cls) -> "Config":
-        """Build the configuration from ``SECRET_KEY``, ``ADMIN_PASSWORD`` and ``DEV``."""
-        data_dir: Path = DATA_DIR
+        """Build the configuration from ``SECRET_KEY``, ``ADMIN_PASSWORD``, ``DATA_DIR`` and ``DEV``."""
+        data_dir: Path = Path(os.environ.get("DATA_DIR", _DEFAULT_DATA_DIR))
         return cls(
             secret_key=os.environ.get("SECRET_KEY", DEFAULT_SECRET_KEY),
             admin_password=os.environ.get("ADMIN_PASSWORD", DEFAULT_ADMIN_PASSWORD),
